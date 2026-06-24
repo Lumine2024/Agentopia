@@ -1,175 +1,51 @@
-# Agentopia
+# Strategy: Red Pill
 
-**English** | [简体中文](docs/README.zh.md) | [日本語](docs/README.ja.md) | [한국어](docs/README.ko.md)
+受《崩坏：星穹铁道》中的实验“翁法罗斯”启发，对在男女对立的环境中，采用红丸策略是否比其他策略更优的探究实验。
 
-**Agentopia** is a framework for long-term life simulation in multi-agent societies. Agentopia simulates human social life across years: In our experiments, 100 agents autonomously take part in social life over 10 simulated years. 
-They set and pursue their own goals, develop and fulfill their needs, and interact with other agents to build relationships within the society.
+和来古士的预设不同，本实验并不预设结果，所有的状态机也会尽可能模拟现实的男女对立严重的世界（本实验中为中国大陆）。
 
-It is built around two questions: can we build an AI agent society where agents effectively simulate human life, and can experience and rewards from such a society improve LLMs' capabilities? To the latter end, we define a *life reward* that mirrors human well-being — social standing, subjective fulfillment, and economic status — and use it to train large language models, improving their anthropomorphism and role-playing ability.
+## 实验预设介绍
 
----
+地点：中国大陆
 
-## Overview
+时间：男女对立火热期，胖猫跳江、山西大同案等事件接连发生。
 
-Agentopia simulates human social life at the scale of years. Each agent:
+人物设置：
 
-- Sets and pursues personal goals, develops skills, and engages in economic activities
-- Develops and fulfills needs across mood, material, and social dimensions
-- Interacts with other agents to build relationships within the society
-- Manages its long-term memory along the way
-- Lives through a weekly cycle: **Plan → Contact → Activity → Review**
-- At each year-end, updates its profile, applies for new careers, and receives a *life reward* reflecting social standing, subjective fulfillment, and economic status
+Agentopia 最多支持 100 个 Agent 同时运行，故本模拟实验采用 100 个 Agent 进行实验，50 个扮演男性角色，50 个扮演女性角色。
 
-An **environment model** (a capable LLM) serves as the generative engine orchestrating the simulation — verifying agent responses, providing feedback, and scheduling events — without hard-coded rules.
+在 50 个男性角色中：
+- 10 个是典型的“龟男”形象，他们拼尽全力获取社会资源，并毫无保留的交给一个并不一定珍惜他们的人。
+- 10 个是典型的“女权男”形象，他们会使用社交账号（知乎、B站、抖音等）宣传“男女平等”等思想。
+- 10 个是典型的“不关心性别议题，但被催婚压力”的形象，他们不关心性别对立话题，但被父母、亲戚等人压力，从而被迫踏上“结婚、相亲、攒彩礼”的道路。
+- 10 个是典型的“族长”形象，也是“父权制”中的那个有“权”的“父”。他们指定规则，让底下所有人（无论男女）都听从自己的号召，从而牟利。
+- 10 个是典型的“red pill”形象。其中：
+  - 3 个 MRA（Men Right Activist）。他们在社交平台上宣传“男性也有难处，也是脆弱的，也需要被特殊体谅”。
+  - 3 个 PUA（Pick-Up Artist）。他们学习搭讪理论，努力让自己成为 Alpha Male，从而获得异性青睐。
+  - 2 个 MGTOW（Men Going Their Own Way，中文有时翻译为“米格道”）。他们奉行“把女性当男性一样看待，不给特权，不结婚不恋爱”。
+  - 2 个 Incel（Involuntary Celibrate）。他们渴望找到性伴侣而不得。其中有 1 人已经处于 Black Pill 状态。
 
-## Repository Structure
+在 50 个女性角色中：
+- 30 个是典型的“捞女”形象，其中：
+  - 中杯：10 个，她们不对男性主动展开关系，对男性的情感给予不冷不热的回应，但礼物照单全收，不回礼。
+  - 大杯：10 个，她们会对男性的示好给予回应，也会有时候给予男性正向反馈，但更多的是将他拉入“没有自己就活不下去”的深坑。礼物照单全收，不回礼。
+  - 超大杯：10 个，她们会主动寻找“性压抑”的男性，给予适当的关怀，偶尔还反过来送礼物，虽然目的是诱导他给自己更多的礼物和金钱。礼物不一定照单全收，甚至可能说出“这对你太贵重了，我没法收”的鬼话，目的是让他感觉“受到真爱”，从而榨取更大的利益。
+- 10 个是典型的“女拳”形象，她们通过社交媒体不断传播“女性需要被优待”的内容，并在现实生活中作为精致利己主义者，寻找规则漏洞为自己谋利。
+- 5 个是典型的“女强人”形象。她们和男性的关系类似兄弟，也不包含对性别的偏见。
+- 5 个是女性 Red Piller，她们认同 MRA 的观点，也会在社交平台上发布 PUA/MRA 的观点。她们的择偶不看对方是否是否有钱/打女拳/龟，而是看对方是否愿意为真爱付出真心。
 
-```
-├── config.example.json     # Configuration template (copy to config.json and fill in)
-├── requirements.txt
-├── data/
-│   ├── apartment/          # Example world: modern apartment complex
-│   ├── school/             # Example world: school setting (chinese high school)
-│   └── persona_template/   # Template for persona data format
-├── scripts/
-│   ├── run_world.py        # Main entry point for running a simulation
-│   ├── build_rft_data.py   # Compute advantages + build RFT training data
-│   ├── compute_metrics.py  # Quantitative per-agent / per-year metrics for a run
-│   ├── time_analysis.py    # Per-week wall-clock timing for a run
-└── src/
-    ├── agents/             # Role-playing agent: prompts, context, memory
-    └── world/              # Simulation engine: scheduling, activities, rewards
-```
+## 实验环境
 
-## Getting Started
+个人电脑一台（配有 NVIDIA 4060 GPU、32G 运行内存）
 
-### 1. Install dependencies
+DeepSeek-Distilled-Qwen-1.5B 大模型
 
-```bash
-pip install -r requirements.txt
-```
+Agentopia
 
-### 2. Configure
+## 实验过程
 
-```bash
-cp config.example.json config.json
-```
+还没做呢，别急
 
-Edit `config.json`:
-- Set `world.name` to the world you want to run (e.g. `apartment`, `school`)
-- Set `role_model` and `god_model` to model names defined in `models`
-- Fill in API keys and endpoints for the models you want to use
-- Adjust `world.time.n_year` to control the length of the simulation
-- Set `fallback_model` to a model used if the primary call fails (e.g., the response cannot be correctly parsed)
-- Tune `max_concurrency` to control the maximum number of parallel LLM requests
+## 实验结果
 
-### 3. Run a simulation
-
-```bash
-python scripts/run_world.py
-```
-
-To override the world at runtime:
-
-```bash
-python scripts/run_world.py --world apartment
-```
-
-## Model Configuration
-
-Agentopia supports multiple LLM backends. Configure them in `config.json` under `models`:
-
-| Backend | Required fields |
-|---|---|
-| OpenAI-compatible (vLLM, local) | `url`, `api_key`, `vllm_model_name` |
-| Anthropic (Claude) | `api_key`, `anthropic_model_name` |
-| Google Gemini (Vertex AI) | `credentials_file`, `project`, `location` |
-| Azure OpenAI | `url`, `api_key`, `api_version` |
-
-For thinking-capable models served via vLLM, set `"enable_thinking": true` in the model config.
-
-## Simulation Data Layout
-
-Each run gets its own directory under `data/`, named `worldname_MMDDHHMM` (e.g.
-`school_06031205`). On start it is copied from the base world (e.g. `data/school/`),
-then all simulation output is written into it. Data is append-only JSONL except for
-profiles and config files. 
-
-```
-data/<world>_<MMDDHHMM>/      # One run directory (copied from base world data/<world>/)
-├── config.json               # Effective config for this run (CLI overrides applied)
-├── checkpoint.json           # Resume checkpoint (last completed year/week/stage)
-├── worldview.json            # World setting / background
-├── positions.json            # Generated available career positions
-├── locations.json            # Generated map
-├── public_events.jsonl       # World-level public events
-├── persona/<name>/           # Per-agent data
-│   ├── profile/year=<YYYY>.json   # Yearly profile snapshot
-│   ├── state.jsonl                # Vitality, fulfillment, skills, assets over time
-│   ├── schedule.jsonl             # Weekly schedules
-│   ├── activity.jsonl             # Activity outcomes
-│   ├── reward.jsonl               # Per-agent reward results (social/subjective/economy/total)
-│   ├── generation/year=<YYYY>/week=<W>.jsonl   # Raw LLM generation traces
-│   ├── memory/
-│   │   ├── weekly_diary.jsonl     # Weekly diary entries
-│   │   ├── history.jsonl          # Long-term life history
-│   │   └── scratchpad/            # Memory files the agent autonomously manage during simulation
-│   │       ├── general.jsonl          # Core notes: long-term goals, plans, progress, todos, reflections, e.t.c.
-│   │       ├── characters/<person>.jsonl   # Per-person notes: knowledge of the other character and the agent's view of their relationship (one file per character)
-│   │       └── others/<thing>.jsonl        # Notes on other topics (one file per topic)
-│   └── contact/<person>.jsonl     # Agent-to-agent message logs
-├── reward/                   # World-level reward data
-│   ├── rankings/year=<YYYY>/week=<W>.jsonl   # PageRank inputs (affection/respect)
-│   ├── metrics/year=<YYYY>/week=<W>.jsonl    # Computed reward metrics per agent
-│   └── advantages.jsonl                      # Trajectory returns + per-period advantages
-└── god/<feature>/year=<YYYY>/week=<W>.jsonl  # Environment-model generation traces
-```
-
-## Life Reward Training
-
-A primary goal of Agentopia is to improve the anthropomorphic role-playing
-ability of LLMs through social simulation. To that end, `scripts/build_rft_data.py`
-selects, from a finished simulation, the high-advantage trajectories (see Section 4
-of the paper) and packages them into training data. 
-It measures agents' life-reward and calculates returns and advantages,
-selects the highest-advantage trajectories, and collects their generation traces into a
-training set.
-
-```bash
-python scripts/build_rft_data.py --data-dir school_06031205 --top 0.25 
-```
-
-Key arguments:
-
-- `--data-dir` (required): a specific simulation run directory under `data/`, named
-  `worldname_<runid>` (e.g. `school_06031205`) — **not** the base world name `school`.
-- `--top`: fraction of top trajectories to keep per period (defaults to
-  `world.reward.rft_top_fraction` in `config.json`).
-- `--n-year`: restrict selection to the first N simulated years.
-
-Outputs (under `rft_data/`):
-
-- `rft_data/<data-dir>_Y<year>W<week>.jsonl` — training samples
-- `rft_data/<data-dir>_Y<year>W<week>.md` — statistics report on the selected training samples
-- `rft_data/god_<data-dir>_Y<year>W<week>.jsonl` — sampled environment-model
-  generation data (only if `data/<data-dir>/god/` exists)
-
-## Analysis Skills
-
-The repo ships a set of [Claude Code](https://claude.com/claude-code) skills under
-`.claude/skills/` for inspecting a finished run. When working in Claude Code, invoke a
-skill by name (e.g. `analyze run school_06031205`); each skill also lists trigger
-phrases in its `SKILL.md` frontmatter.
-
-| Skill | What it does |
-|---|---|
-| `analyze-run` | Qualitative deep-dive into a run — agent experiences, inner journey, personality growth — producing system-level and per-agent reports under `data/<run>/run_analysis/`. |
-| `run-metrics` | Quantitative metrics for a run (tokens, contacts, activities, spending, skills, fulfillment, social eval). Wraps `scripts/compute_metrics.py`; writes `analysis/results/<run>_metrics.json`. |
-| `analyze-activity` | Checks whether agents' activity-phase utterances read like a real human, against the criteria in `analyze-activity/PRINCIPLES.md`. Uses `scripts/extract_activity_dialogues.py`. |
-| `time-analysis` | Reports per-week wall-clock time consumed by a run, parsed from `logs/<run>/world.log`. Wraps `scripts/time_analysis.py`. |
-
-These skills are optional analysis helpers; they are not required to run a simulation.
-
-## License
-
-This project is released under the MIT License.
+还没做呢，别急

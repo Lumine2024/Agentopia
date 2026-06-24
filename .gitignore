@@ -1,10 +1,12 @@
 # Secrets
 gemini_key.json
+config.json
 
 # Local IDE / tool settings
 .claude/settings.local.json
 *.key
 *.pem
+.vscode/
 
 # Python
 __pycache__/
@@ -17,3 +19,7 @@ build/
 
 # OS
 .DS_Store
+
+# Logs
+logs/
+
